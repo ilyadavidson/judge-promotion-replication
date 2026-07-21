@@ -1,0 +1,11 @@
+# Data (see Data Availability Statement in the paper for how to obtain this)
+data/
+
+# Python environment
+venv/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
