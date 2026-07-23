@@ -41,7 +41,6 @@ def main():
             + age_c + age_sq + C(tenure_bin)
             + C(gender)
             + C(ethnicity_coarse, Treatment(reference="White"))
-            + C(aba_rating_ord, Treatment(reference=1))
             + pres_party
             + copartisan
             + LS_p + C_p

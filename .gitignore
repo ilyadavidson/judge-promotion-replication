@@ -1,6 +1,9 @@
 # Data (see Data Availability Statement in the paper for how to obtain this)
 data/
 
+# Generated output tables (csv/tex)
+output/
+
 # Python environment
 venv/
 *.egg-info/

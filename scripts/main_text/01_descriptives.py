@@ -39,7 +39,6 @@ def main():
         "copartisan",
         "LS_p",
         "C_p",
-        "aba_rating_ord",
         "reversal_rate_cum", # not eb smoothed
         "avg_centrality_cum (x1e7)", # show the multiplied by 1e7 version
         "pub_rate_avg",

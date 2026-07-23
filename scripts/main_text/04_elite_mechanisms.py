@@ -47,7 +47,6 @@ def tenure_interactions(df: pd.DataFrame):
             + age_c + age_sq + C(tenure_bin)
             + C(gender)
             + C(ethnicity_coarse, Treatment(reference="White"))
-            + C(aba_rating_ord, Treatment(reference=1))
             + pres_party
             + copartisan
             + LS_p + C_p
@@ -252,61 +251,6 @@ def within_elite(df: pd.DataFrame):
     write_csv_and_tex(out, stem="A_c7_within_elite", out_dir = OUT_DIR / "appendix", caption=None, label=None)
 
 
-# A.3b Within-elite subsample hazard -- credential-based definition
-# (elite subsample = LS_p==1 OR C_p==1, i.e. at least one elite credential,
-# rather than the ABA-rating-based definition used in within_elite() above.
-# Kept as a separate function/output so the original A.3 table is untouched.)
-#########################################################################
-def within_elite_credentials(df: pd.DataFrame):
-    """
-    Produces: Promotion effects within elite subsample.
-    Here we define elite subsample as judges with LS_p==1 or C_p==1
-    (i.e. at least one elite credential -- elite law school or elite clerkship).
-    """
-    elite_mask = (df["LS_p"] == 1) | (df["C_p"] == 1)
-    elite_df   = df[elite_mask].copy()
-
-    n_judges     = elite_df["judge_id"].nunique()
-    n_judgeyears = len(elite_df)
-    n_promotions = int(elite_df["event"].sum())
-    print(f"Elite subsample (LS_p==1 or C_p==1): {n_judges:,} judges, "
-          f"{n_judgeyears:,} judge-years, {n_promotions:,} promotions")
-
-    formula = """
-        event ~ C(era10) + C(circuit)
-            + age_c + age_sq + C(tenure_bin)
-            + C(gender)
-            + C(ethnicity_coarse, Treatment(reference="White"))
-            + C(aba_rating_ord, Treatment(reference=1))
-            + pres_party
-            + copartisan
-            + LS_p + C_p
-            + reversal_rate_cum_eb
-            + log_pub_rate_avg
-            + avg_log_length_y
-            + avg_centrality_cum
-            + government_support_rate_cum_eb
-            + company_favorism_rate_cum_eb
-    """
-
-    res                 = fit_hazard_glm(elite_df, formula)
-    tidy                = extract_tidy(res)
-
-    # Formating
-    keep                = tidy[tidy["term"].isin(["LS_p", "C_p"])].copy()
-    keep["coef_fmt"]    = keep.apply(lambda r: f'{r["coef"]:.3f}{r["stars"]}', axis=1)
-    keep["se_fmt"]      = keep["se"].apply(lambda x: f"({x:.3f})")
-
-    term_map            = {"LS_p": "Elite Law School (LS$_p$)", "C_p": "Elite Clerkship (C$_p$)"}
-    keep["term"]        = keep["term"].map(term_map).fillna(keep["term"])
-
-    out                 = keep[["term", "coef_fmt", "se_fmt", "p"]].rename(columns={"term": "Variable"})
-    out.loc[len(out)]   = ["Judges",      f"{n_judges:,}",     "", ""]
-    out.loc[len(out)]   = ["Judge-years", f"{n_judgeyears:,}", "", ""]
-    out.loc[len(out)]   = ["Promotions",  f"{n_promotions:,}", "", ""]
-
-    write_csv_and_tex(out, stem="A_c7_subsample_elite", out_dir = OUT_DIR / "appendix", caption=None, label=None)
-
 
 # A.5 Elite credentials with / without citation centrality
 ##########################################################################
@@ -322,7 +266,6 @@ def centrality_mediation(df: pd.DataFrame):
         + age_c + age_sq + C(tenure_bin)
         + C(gender)
         + C(ethnicity_coarse, Treatment(reference="White"))
-        + C(aba_rating_ord, Treatment(reference=1))
         + pres_party
         + copartisan
         + LS_p + C_p
@@ -381,7 +324,6 @@ def main():
 
     early_career_behavior(df)
     within_elite(df)
-    within_elite_credentials(df)
     tenure_interactions(df)
     centrality_mediation(df)
 
